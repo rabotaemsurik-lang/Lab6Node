@@ -1,42 +1,46 @@
-import { Game, CreateGameInput, UpdateGameInput } from '../schemas/game.schema';
-import { randomUUID } from 'crypto';
+import { GameModel, IGame } from '../models/game.model';
 
-class GameStorage {
-    private games = new Map<string, Game>();
+export const storage = {
+    async getAll(query: any = {}) {
+        const { page = 1, limit = 10, sort = '-createdAt', genre, minPlayers } = query;
+        const skip = (Number(page) - 1) * Number(limit);
 
-    getAll(filters?: { genre?: string; minPlayers?: number }) {
-        let result = Array.from(this.games.values());
+        // Будуємо об'єкт фільтрації Mongoose
+        const filter: any = {};
+        if (genre) filter.genre = genre;
+        if (minPlayers) filter.minPlayers = { $gte: Number(minPlayers) }; // Більше або дорівнює
 
-        if (filters?.genre) {
-            result = result.filter(g => g.genre === filters.genre);
-        }
-        if (filters?.minPlayers) {
-            result = result.filter(g => g.minPlayers >= filters.minPlayers!);
-        }
-        return result;
+        // Виконуємо запит паралельно
+        const [data, total] = await Promise.all([
+            GameModel.find(filter).sort(sort as string).skip(skip).limit(Number(limit)),
+            GameModel.countDocuments(filter)
+        ]);
+
+        return {
+            data,
+            pagination: {
+                page: Number(page),
+                limit: Number(limit),
+                total,
+                pages: Math.ceil(total / Number(limit)) || 1
+            }
+        };
+    },
+
+    async getById(id: string): Promise<IGame | null> {
+        return GameModel.findById(id);
+    },
+
+    async create(data: any): Promise<IGame> {
+        return GameModel.create(data);
+    },
+
+    async update(id: string, data: any): Promise<IGame | null> {
+        // runValidators перевіряє дані при оновленні, new повертає оновлений док
+        return GameModel.findByIdAndUpdate(id, data, { new: true, runValidators: true });
+    },
+
+    async delete(id: string): Promise<IGame | null> {
+        return GameModel.findByIdAndDelete(id);
     }
-
-    getById(id: string) { return this.games.get(id); }
-
-    create(data: CreateGameInput): Game {
-        const id = randomUUID();
-        const now = new Date();
-        const newGame: Game = { ...data, id, createdAt: now, updatedAt: now };
-        this.games.set(id, newGame);
-        return newGame;
-    }
-
-    update(id: string, data: UpdateGameInput): Game | null {
-        const existing = this.games.get(id);
-        if (!existing) return null;
-        const updated: Game = { ...existing, ...data, updatedAt: new Date() };
-        this.games.set(id, updated);
-        return updated;
-    }
-
-    delete(id: string): boolean { return this.games.delete(id); }
-
-    clear() { this.games.clear(); }
-}
-
-export const storage = new GameStorage();
+};

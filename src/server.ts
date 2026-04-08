@@ -1,7 +1,26 @@
+import 'dotenv/config';
 import app from './app';
+import mongoose from 'mongoose';
+import { connectDB } from './config/database';
 
-const PORT = 3000;
+const PORT = process.env.PORT || 3000;
 
-app.listen(PORT, () => {
-    console.log(` Server is running on http://localhost:${PORT}`);
-});
+async function startServer() {
+    await connectDB();
+
+    const server = app.listen(PORT, () => {
+        console.log(`🚀 Сервер запущено на http://localhost:${PORT}`);
+    });
+
+    // Graceful shutdown
+    process.on('SIGTERM', async () => {
+        console.log('🛑 Отримано сигнал SIGTERM. Закриваємо з\'єднання...');
+        await mongoose.connection.close();
+        server.close(() => {
+            console.log('Процес завершено.');
+            process.exit(0);
+        });
+    });
+}
+
+startServer();

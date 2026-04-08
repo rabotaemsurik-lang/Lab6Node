@@ -1,7 +1,7 @@
-import express, { Request, Response, NextFunction } from 'express';
+import express from 'express';
 import cors from 'cors';
-import { ZodError } from 'zod';
 import gameRoutes from './routes/game.routes';
+import { errorHandler } from './middleware/errorHandler';
 
 const app = express();
 app.use(cors());
@@ -9,12 +9,7 @@ app.use(express.json());
 
 app.use('/api/games', gameRoutes);
 
-// Error Handler
-app.use((err: any, req: Request, res: Response, next: NextFunction) => {
-    if (err instanceof ZodError) {
-        return res.status(400).json({ errors: err.issues });
-    }
-    res.status(500).json({ error: 'Internal Server Error' });
-});
+// Централізований обробник помилок
+app.use(errorHandler);
 
 export default app;

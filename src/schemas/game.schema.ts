@@ -12,9 +12,3 @@ export const updateGameSchema = createGameSchema.partial();
 
 export type CreateGameInput = z.infer<typeof createGameSchema>;
 export type UpdateGameInput = z.infer<typeof updateGameSchema>;
-
-export type Game = CreateGameInput & {
-    id: string;
-    createdAt: Date;
-    updatedAt: Date;
-};

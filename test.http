@@ -1,0 +1,9 @@
+POST http://localhost:3000/api/games
+Content-Type: application/json
+
+{
+  "title": "Catan",
+  "minPlayers": 3,
+  "genre": "Strategy",
+  "rating": 9
+}
