@@ -19,8 +19,8 @@ describe('Games API & Mongoose Integration', () => {
         it('should have default rating and calculated virtual properties', async () => {
             const game = new GameModel({ title: 'Chess', minPlayers: 2, genre: 'Strategy' });
             await game.save();
-            expect(game.rating).toBe(0); // Дефолт
-            expect(game.isHighlyRated).toBe(false); // Віртуальне поле
+            expect(game.rating).toBe(0);
+            expect(game.isHighlyRated).toBe(false);
         });
 
         it('should trigger custom validation error for "test" in title', async () => {
@@ -47,7 +47,7 @@ describe('Games API & Mongoose Integration', () => {
 
         it('GET /api/games/:id - should return 400 for invalid ObjectId format', async () => {
             const res = await request(app).get('/api/games/not-a-mongo-id');
-            expect(res.status).toBe(400); // Спрацьовує CastError
+            expect(res.status).toBe(400);
         });
 
         it('PATCH /api/games/:id - should update game', async () => {

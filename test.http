@@ -2,8 +2,8 @@ POST http://localhost:3000/api/games
 Content-Type: application/json
 
 {
-  "title": "Catan",
-  "minPlayers": 3,
-  "genre": "Strategy",
-  "rating": 9
+  "title": "Monopoly",
+  "minPlayers": 2,
+  "genre": "Family",
+  "rating": 8
 }

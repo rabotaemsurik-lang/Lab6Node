@@ -8,7 +8,7 @@ export interface IGame extends Document {
     rating: number;
     createdAt: Date;
     updatedAt: Date;
-    isHighlyRated: boolean; // Віртуальна властивість
+    isHighlyRated: boolean;
 }
 
 const gameSchema = new Schema({
@@ -16,7 +16,6 @@ const gameSchema = new Schema({
         type: String,
         required: true,
         trim: true,
-        // Кастомний валідатор
         validate: {
             validator: (value: string) => !value.toLowerCase().includes('test'),
             message: 'Назва гри не може містити слово "test"'

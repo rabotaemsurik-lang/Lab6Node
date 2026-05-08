@@ -9,12 +9,12 @@ async function startServer() {
     await connectDB();
 
     const server = app.listen(PORT, () => {
-        console.log(`🚀 Сервер запущено на http://localhost:${PORT}`);
+        console.log(`Сервер запущено на http://localhost:${PORT}`);
     });
 
     // Graceful shutdown
     process.on('SIGTERM', async () => {
-        console.log('🛑 Отримано сигнал SIGTERM. Закриваємо з\'єднання...');
+        console.log('Отримано сигнал SIGTERM. Закриваємо з\'єднання...');
         await mongoose.connection.close();
         server.close(() => {
             console.log('Процес завершено.');

@@ -1,0 +1,11 @@
+node_modules
+npm-debug.log
+dist
+.git
+.env
+.idea
+.vscode
+tests
+jest.config.js
+test.http
+README.md
