@@ -6,6 +6,7 @@ export interface IGame extends Document {
     minPlayers: number;
     genre: string;
     rating: number;
+    ownerId: mongoose.Types.ObjectId;
     createdAt: Date;
     updatedAt: Date;
     isHighlyRated: boolean;
@@ -21,6 +22,7 @@ const gameSchema = new Schema({
             message: 'Назва гри не може містити слово "test"'
         }
     },
+    ownerId: { type: Schema.Types.ObjectId, ref: 'User', required: true },
     description: { type: String, maxlength: 500 },
     minPlayers: { type: Number, required: true, min: 1, max: 20 },
     genre: {
